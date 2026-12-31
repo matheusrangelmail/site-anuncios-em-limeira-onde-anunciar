@@ -378,7 +378,7 @@ def make(site):
         robots = "" if pub else '<meta name="robots" content="noindex,nofollow">'
         og = ('<meta property="og:title" content="' + e(p["title"]) + '"><meta property="og:description" content="' + e(p["desc"]) + '"><meta property="og:type" content="website"><meta property="og:url" content="' + url + '"><meta property="og:image" content="' + base_url + '/assets/og.jpg"><meta property="og:locale" content="pt_BR">')
         fonts = '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="' + GFONT + '" rel="stylesheet">'
-        theme = "<style>" + theme_css(T) + BASE_CSS + (GOOGLE_CSS if T.get("google") else (pal_css(T["pal"]) if T.get("pal") else "")) + "</style>"
+        theme = "<style>" + theme_css(T) + BASE_CSS + (GOOGLE_CSS if T.get("google") else (pal_css(T["pal"]) if T.get("pal") else "")) + site.get("css_extra", "") + "</style>"
         body = post_anim(body)
         js = ("<script>" + CALC_JS + "</script>") if usa_calc else ""
         js += "<script>" + ANIM_JS + "</script>"

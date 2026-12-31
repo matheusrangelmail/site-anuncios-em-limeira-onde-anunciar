@@ -6,6 +6,18 @@ PRECOS = json.load(open(f"{ROOT}/precos.json", encoding="utf-8"))
 AVAL = json.load(open(f"{ROOT}/avaliacoes.json", encoding="utf-8"))
 sys.path.insert(0, ROOT)
 import brasil
+
+def _homog(src, dst):
+    A = []; b = []
+    for (x, y), (u, v) in zip(src, dst):
+        A.append([x, y, 1, 0, 0, 0, -u * x, -u * y]); b.append(u)
+        A.append([0, 0, 0, x, y, 1, -v * x, -v * y]); b.append(v)
+    for c in range(8):
+        p = max(range(c, 8), key=lambda r: abs(A[r][c])); A[c], A[p] = A[p], A[c]; b[c], b[p] = b[p], b[c]
+        for r in range(8):
+            if r != c:
+                f = A[r][c] / A[c][c]; A[r] = [a - f * z for a, z in zip(A[r], A[c])]; b[r] -= f * b[c]
+    return [b[k] / A[k][k] for k in range(8)] + [1]
 e = html.escape
 GMB = EMP["ficha_google"]
 
@@ -325,12 +337,19 @@ def make(site):
                 _hh = ["09:41", "09:41", "09:42", "09:42", "09:43", "09:43"]
                 _m = "".join('<div class="bb ' + ('me' if x["de"] == "eu" else 'cl') + '">' + e(tok(x["t"])) + '<small>' + _hh[k] + ('<svg viewBox="0 0 18 10" width="16" height="9"><path d="M1 5l3 3 6-7M7 8l1 1 6-8" fill="none" stroke="#53bdeb" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>' if x["de"] == "eu" else '') + '</small></div>' for k, x in enumerate(blk["msgs"]))
                 _ini = e(blk.get("nome", "Cliente")[0].upper())
-                _ph = ('<div class="ip-stage"><div class="ip ' + blk.get("cor", "azul") + '"><i class="ip-b b1"></i><i class="ip-b b2"></i><i class="ip-b b3"></i><i class="ip-b b4"></i><div class="ip-scr"><div class="ip-di"></div>'
+                _mk = blk.get("mock", "m2"); _MI = json.load(open(ROOT + "/mockups.json", encoding="utf-8"))[_mk]
+                _Dh = blk.get("altura", 680); _s = _Dh / _MI["h"]; _Dw = round(_MI["w"] * _s)
+                _CW, _CH = 330, 716
+                _qd = _MI["quad"]; _dst = [[_qd[c][0] * _s, _qd[c][1] * _s] for c in ("tl", "tr", "br", "bl")]; _src = [[0, 0], [_CW, 0], [_CW, _CH], [0, _CH]]
+                _h = _homog(_src, _dst)
+                _mx = "matrix3d(%s)" % ",".join("%.6f" % v for v in (_h[0], _h[3], 0, _h[6], _h[1], _h[4], 0, _h[7], 0, 0, 1, 0, _h[2], _h[5], 0, _h[8]))
+                _ph = ('<div class="mkp ' + _mk + ' ' + blk.get("cor", "") + '" style="width:' + str(_Dw) + 'px;height:' + str(_Dh) + 'px"><div class="mkp-chat ' + ("nt" if _mk in ("m3", "m4", "m4f", "m1") else "di") + '" style="width:' + str(_CW) + 'px;height:' + str(_CH) + 'px;transform:' + _mx + '">'
                        '<div class="ip-sb"><b>9:41</b><span><svg viewBox="0 0 18 12" width="17" height="11"><path d="M1 10h2v1H1zM5 7h2v4H5zM9 4h2v7H9zM13 1h2v10h-2z" fill="#111"/></svg><svg viewBox="0 0 26 12" width="25" height="12"><rect x=".5" y=".5" width="22" height="11" rx="3.5" fill="none" stroke="#111" opacity=".5"/><rect x="2" y="2" width="17" height="8" rx="2" fill="#111"/><rect x="23.5" y="4" width="2" height="4" rx="1" fill="#111" opacity=".5"/></svg></span></div>'
                        '<div class="wa-h"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M15 5l-7 7 7 7" fill="none" stroke="#0a84ff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="wa-av">' + _ini + '</span><div><b>' + e(blk.get("nome", "Cliente")) + '</b><small>online</small></div></div>'
                        '<div class="wa-b"><p class="wa-d">Hoje</p>' + _m + '</div>'
-                       '<div class="wa-in"><span>+</span><div>Mensagem</div></div><div class="ip-hi"></div></div></div><div class="ip-sh"></div></div>')
-                body += '<section class="chs ' + ("chs-e" if blk.get("lado") == "esq" else "") + '"><div class="w chg"><div class="chx"><h2>' + e(blk["h"]) + '</h2><p class="lead">' + e(tok(blk["tx"])) + '</p><p class="mut">' + e(blk.get("nota", "Exemplo ilustrativo de conversa")) + '</p></div>' + _ph + '</div></section>'
+                       '<div class="wa-in"><span>+</span><div>Mensagem</div></div><div class="ip-hi"></div></div>'
+                       '<img class="mkp-fr" src="' + asset(_mk + ".webp") + '" alt="" width="' + str(_Dw) + '" height="' + str(_Dh) + '" loading="lazy"></div>')
+                body += '<section class="chs ' + ("chs-e" if blk.get("lado") == "esq" else "") + '"><div class="w chg"><div class="chx"><h2>' + e(blk["h"]) + '</h2><p class="lead">' + e(tok(blk["tx"])) + '</p><p class="mut">' + e(blk.get("nota", "Exemplo ilustrativo de conversa")) + '</p></div><div class="mkp-st">' + _ph + '</div></div></section>'
             elif t == "barras":
                 _b = "".join('<div class="br"><div class="br-l"><b>' + e(x["h"]) + '</b><span>' + e(x["v"]) + '</span></div><div class="br-t"><i style="--w:' + str(x["p"]) + '%"></i></div><p>' + e(tok(x["t"])) + '</p></div>' for x in blk["itens"])
                 body += '<section class="brs"><div class="w"><div class="hd"><h2>' + e(blk["h"]) + '</h2></div><div class="brg">' + _b + '</div></div></section>'

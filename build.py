@@ -322,8 +322,15 @@ def make(site):
                 _it = "".join('<span>' + e(x) + '</span>' for x in blk["itens"])
                 body += '<div class="tk" aria-hidden="true"><div class="tk-t">' + _it * 4 + '</div></div>'
             elif t == "chat":
-                _m = "".join('<div class="bb ' + ('me' if x["de"] == "eu" else 'cl') + '">' + e(tok(x["t"])) + '</div>' for x in blk["msgs"])
-                body += '<section class="chs"><div class="w chg"><div><h2>' + e(blk["h"]) + '</h2><p class="lead">' + e(tok(blk["tx"])) + '</p></div><div class="phone"><div class="ph-top"><i></i><b>' + e(blk.get("nome", "Cliente")) + '</b><small>online</small></div><div class="ph-b">' + _m + '</div><p class="ph-n">' + e(blk.get("nota", "Exemplo de conversa")) + '</p></div></div></section>'
+                _hh = ["09:41", "09:41", "09:42", "09:42", "09:43", "09:43"]
+                _m = "".join('<div class="bb ' + ('me' if x["de"] == "eu" else 'cl') + '">' + e(tok(x["t"])) + '<small>' + _hh[k] + ('<svg viewBox="0 0 18 10" width="16" height="9"><path d="M1 5l3 3 6-7M7 8l1 1 6-8" fill="none" stroke="#53bdeb" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>' if x["de"] == "eu" else '') + '</small></div>' for k, x in enumerate(blk["msgs"]))
+                _ini = e(blk.get("nome", "Cliente")[0].upper())
+                _ph = ('<div class="ip-stage"><div class="ip ' + blk.get("cor", "azul") + '"><i class="ip-b b1"></i><i class="ip-b b2"></i><i class="ip-b b3"></i><i class="ip-b b4"></i><div class="ip-scr"><div class="ip-di"></div>'
+                       '<div class="ip-sb"><b>9:41</b><span><svg viewBox="0 0 18 12" width="17" height="11"><path d="M1 10h2v1H1zM5 7h2v4H5zM9 4h2v7H9zM13 1h2v10h-2z" fill="#111"/></svg><svg viewBox="0 0 26 12" width="25" height="12"><rect x=".5" y=".5" width="22" height="11" rx="3.5" fill="none" stroke="#111" opacity=".5"/><rect x="2" y="2" width="17" height="8" rx="2" fill="#111"/><rect x="23.5" y="4" width="2" height="4" rx="1" fill="#111" opacity=".5"/></svg></span></div>'
+                       '<div class="wa-h"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M15 5l-7 7 7 7" fill="none" stroke="#0a84ff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="wa-av">' + _ini + '</span><div><b>' + e(blk.get("nome", "Cliente")) + '</b><small>online</small></div></div>'
+                       '<div class="wa-b"><p class="wa-d">Hoje</p>' + _m + '</div>'
+                       '<div class="wa-in"><span>+</span><div>Mensagem</div></div><div class="ip-hi"></div></div></div><div class="ip-sh"></div></div>')
+                body += '<section class="chs ' + ("chs-e" if blk.get("lado") == "esq" else "") + '"><div class="w chg"><div class="chx"><h2>' + e(blk["h"]) + '</h2><p class="lead">' + e(tok(blk["tx"])) + '</p><p class="mut">' + e(blk.get("nota", "Exemplo ilustrativo de conversa")) + '</p></div>' + _ph + '</div></section>'
             elif t == "barras":
                 _b = "".join('<div class="br"><div class="br-l"><b>' + e(x["h"]) + '</b><span>' + e(x["v"]) + '</span></div><div class="br-t"><i style="--w:' + str(x["p"]) + '%"></i></div><p>' + e(tok(x["t"])) + '</p></div>' for x in blk["itens"])
                 body += '<section class="brs"><div class="w"><div class="hd"><h2>' + e(blk["h"]) + '</h2></div><div class="brg">' + _b + '</div></div></section>'

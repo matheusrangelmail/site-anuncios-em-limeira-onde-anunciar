@@ -261,6 +261,8 @@ def make(site):
                   '<p class="calc-sc"><span class="calc-sc-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" style="vertical-align:-3px;margin-right:6px"><circle cx="12" cy="12" r="10" fill="currentColor"/><path d="M7 12.5l3.2 3.2L17 9" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Sem contrato: você pode parar quando quiser.</p>'
                   '<a class="btn cta js-wa" data-msg="' + e(msg) + '" data-base="' + base + '" href="' + base + '?text=' + _q(msg) + '" rel="noopener">' + wimg + 'Quero começar</a></div></div></div>'
                   '<div class="inc"><div class="hd ct"><span class="tag"><i></i>Plano de gestão</span><h2>O que está incluso no plano?</h2><p class="lead">Tudo isso está dentro dos ' + e(gv) + ' por mês. A verba dos anúncios é à parte e vai direto para as plataformas.</p></div><ul class="inc-list">' + its + '</ul></div></div></section>')
+                if blk.get("inc") is False:
+                    _i = body.rfind('<div class="inc">'); body = body[:_i] + '</div></section>'
             elif t == "filtro":
                 a = "".join("<li>" + e(x) + "</li>" for x in blk["para"]); n = "".join("<li>" + e(x) + "</li>" for x in blk["nao"])
                 body += '<section class="soft"><div class="w"><div class="hd">' + eyebrow(t) + '<h2>' + e(blk["h"]) + '</h2></div><div class="gr3 c2"><div class="cd"><h3>É para você se</h3><ul class="ul">' + a + '</ul></div><div class="cd"><h3>Não é para você se</h3><ul class="ul no">' + n + '</ul></div></div></div></section>'
@@ -295,7 +297,10 @@ def make(site):
                     q, a = tok(x["q"]), tok(x["a"])
                     faqs.append((q, a))
                     its += '<details' + (' open' if k == 0 else '') + '><summary><span>' + e(q) + '</span><i class="pm" aria-hidden="true"></i></summary><div class="fa"><p>' + hl(a) + '</p></div></details>'
-                body += '<section id="perguntas" class="fqs"><div class="w fqg"><figure class="photo-frame faq-photo"><img src="' + asset("foto-faq.webp") + '" alt="Matheus Rangel com notebook, em ambiente com luz azul e verde" width="700" height="982" loading="lazy"></figure><div><span class="tag">' + ic(site["icone"]) + 'Perguntas</span><h2>' + e(blk.get("h", "Perguntas frequentes")) + '</h2><div class="fq">' + its + '</div></div></div></section>'
+                if blk.get("foto") is False:
+                    body += '<section id="perguntas" class="fqs fqs-s"><div class="w"><div class="hd ct"><span class="tag">' + ic(site["icone"]) + 'Perguntas</span><h2>' + e(blk.get("h", "Perguntas frequentes")) + '</h2></div><div class="fq fq2">' + its + '</div></div></section>'
+                else:
+                    body += '<section id="perguntas" class="fqs"><div class="w fqg"><figure class="photo-frame faq-photo"><img src="' + asset("foto-faq.webp") + '" alt="Matheus Rangel com notebook, em ambiente com luz azul e verde" width="700" height="982" loading="lazy"></figure><div><span class="tag">' + ic(site["icone"]) + 'Perguntas</span><h2>' + e(blk.get("h", "Perguntas frequentes")) + '</h2><div class="fq">' + its + '</div></div></div></section>'
             elif t == "tabela":
                 th = "".join("<th>" + e(c) + "</th>" for c in blk["cols"])
                 tr = "".join("<tr>" + "".join(("<td data-l=\"" + e(blk["cols"][j]) + "\">" + e(tok(c)) + "</td>") for j, c in enumerate(r)) + "</tr>" for r in blk["linhas"])
@@ -303,11 +308,16 @@ def make(site):
                 body += '<section class="soft"><div class="w"><div class="hd">' + '<h2>' + e(blk["h"]) + '</h2></div><div class="tb-wrap"><table class="tb"><thead><tr>' + th + '</tr></thead><tbody>' + tr + '</tbody></table></div>' + nt + '</div></section>'
             elif t == "linha":
                 its = "".join('<li><b>' + e(x["h"]) + '</b><p>' + e(tok(x["t"])) + '</p></li>' for x in blk["itens"])
-                body += '<section><div class="w"><div class="hd"><h2>' + e(blk["h"]) + '</h2></div><ol class="tl">' + its + '</ol></div></section>'
+                body += '<section><div class="w"><div class="hd"><h2>' + e(blk["h"]) + '</h2></div><ol class="tl' + (' tlh' if blk.get("modo") == "h" else '') + '">' + its + '</ol></div></section>'
             elif t == "lado":
                 a, b2 = blk["a"], blk["b"]
                 col = lambda x: '<div class="ld"><h3>' + e(x["h"]) + '</h3><p>' + e(tok(x["t"])) + '</p></div>'
                 body += '<section class="tint"><div class="w"><div class="hd"><h2>' + e(blk["h"]) + '</h2></div><div class="gr3 c2 lados">' + col(a) + col(b2) + '</div></div></section>'
+            elif t == "manchete":
+                body += '<section class="mh"><div class="w"><h2>' + e(blk["h"]).replace("[[", '<span class="c">').replace("]]", "</span>") + '</h2><p>' + e(tok(blk["tx"])) + '</p>' + BTN(blk.get("btn", "Quero falar no WhatsApp")) + '</div></section>'
+            elif t == "zigue":
+                its = "".join('<div class="zg"><span class="zn">' + str(i + 1).zfill(2) + '</span><div><h3>' + e(x["h"]) + '</h3><p>' + e(tok(x["t"])) + '</p></div></div>' for i, x in enumerate(blk["itens"]))
+                body += '<section><div class="w"><div class="hd"><h2>' + e(blk["h"]) + '</h2></div><div class="zgs">' + its + '</div></div></section>'
             elif t == "texto":
                 ps = "".join("<p>" + e(tok(x)) + "</p>" for x in blk.get("ps", []))
                 ls = ('<ul class="ul">' + "".join("<li>" + e(x) + "</li>" for x in blk["lista"]) + "</ul>") if blk.get("lista") else ""

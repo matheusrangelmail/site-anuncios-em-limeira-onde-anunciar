@@ -318,6 +318,15 @@ def make(site):
             elif t == "zigue":
                 its = "".join('<div class="zg"><span class="zn">' + str(i + 1).zfill(2) + '</span><div><h3>' + e(x["h"]) + '</h3><p>' + e(tok(x["t"])) + '</p></div></div>' for i, x in enumerate(blk["itens"]))
                 body += '<section><div class="w"><div class="hd"><h2>' + e(blk["h"]) + '</h2></div><div class="zgs">' + its + '</div></div></section>'
+            elif t == "ticker":
+                _it = "".join('<span>' + e(x) + '</span>' for x in blk["itens"])
+                body += '<div class="tk" aria-hidden="true"><div class="tk-t">' + _it * 4 + '</div></div>'
+            elif t == "chat":
+                _m = "".join('<div class="bb ' + ('me' if x["de"] == "eu" else 'cl') + '">' + e(tok(x["t"])) + '</div>' for x in blk["msgs"])
+                body += '<section class="chs"><div class="w chg"><div><h2>' + e(blk["h"]) + '</h2><p class="lead">' + e(tok(blk["tx"])) + '</p></div><div class="phone"><div class="ph-top"><i></i><b>' + e(blk.get("nome", "Cliente")) + '</b><small>online</small></div><div class="ph-b">' + _m + '</div><p class="ph-n">' + e(blk.get("nota", "Exemplo de conversa")) + '</p></div></div></section>'
+            elif t == "barras":
+                _b = "".join('<div class="br"><div class="br-l"><b>' + e(x["h"]) + '</b><span>' + e(x["v"]) + '</span></div><div class="br-t"><i style="--w:' + str(x["p"]) + '%"></i></div><p>' + e(tok(x["t"])) + '</p></div>' for x in blk["itens"])
+                body += '<section class="brs"><div class="w"><div class="hd"><h2>' + e(blk["h"]) + '</h2></div><div class="brg">' + _b + '</div></div></section>'
             elif t == "texto":
                 ps = "".join("<p>" + e(tok(x)) + "</p>" for x in blk.get("ps", []))
                 ls = ('<ul class="ul">' + "".join("<li>" + e(x) + "</li>" for x in blk["lista"]) + "</ul>") if blk.get("lista") else ""

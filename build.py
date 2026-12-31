@@ -267,7 +267,7 @@ def make(site):
             elif t == "provas":
                 def rc(i, r):
                     return ('<figure class="gr"><div class="gr-top"><span class="av" style="background:' + GCOLORS[i % 4] + '">' + e(r["nome"].strip()[0].upper()) + '</span><span class="gr-n"><b>' + e(r["nome"]) + '</b>' + ('<span class="lg">Local Guide</span>' if r.get("guia") else "") + '</span><svg class="gr-g" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-g"/></svg></div><div class="gr-st" role="img" aria-label="5 estrelas"></div><blockquote>' + e(r["texto"]) + '</blockquote></figure>')
-                A = "".join(rc(i, r) for i, r in enumerate(AVAL[:10])); B = "".join(rc(i + 1, r) for i, r in enumerate(AVAL[10:]))
+                _n = len(AVAL); _o = (sum(map(ord, site["slug"])) % _n) if site["slug"] not in ("trafego-limeira","agencia-limeira","cadastro-google","sites-vendas","automacao-whatsapp") else 0; AV2 = AVAL[_o:] + AVAL[:_o]; A = "".join(rc(i, r) for i, r in enumerate(AV2[:10])); B = "".join(rc(i + 1, r) for i, r in enumerate(AV2[10:]))
                 dup = lambda s: s + s.replace('<figure class="gr">', '<figure class="gr" aria-hidden="true">')
                 body += ('<section class="g-sec" id="avaliacoes"><div class="w"><div class="g-card"><div class="g-head"><div class="g-brand"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-g"/></svg><span><b>Avaliações no Google</b><small>Matheus Rangel · Gestor de Tráfego Pago</small></span></div><div class="g-score"><span class="g-big">5,0</span><span><span class="g-stars" aria-hidden="true"></span><small><b>Excelente</b> · mais de 80 avaliações</small></span></div><a class="btn btn-ghost g-btn" href="' + GMB + '" target="_blank" rel="noopener">Ver todas no Google</a></div>'
                          '<div class="marquee"><div class="track">' + dup(A) + '</div></div><div class="marquee rev"><div class="track">' + dup(B) + '</div></div></div></div></section>')
@@ -296,6 +296,18 @@ def make(site):
                     faqs.append((q, a))
                     its += '<details' + (' open' if k == 0 else '') + '><summary><span>' + e(q) + '</span><i class="pm" aria-hidden="true"></i></summary><div class="fa"><p>' + hl(a) + '</p></div></details>'
                 body += '<section id="perguntas" class="fqs"><div class="w fqg"><figure class="photo-frame faq-photo"><img src="' + asset("foto-faq.webp") + '" alt="Matheus Rangel com notebook, em ambiente com luz azul e verde" width="700" height="982" loading="lazy"></figure><div><span class="tag">' + ic(site["icone"]) + 'Perguntas</span><h2>' + e(blk.get("h", "Perguntas frequentes")) + '</h2><div class="fq">' + its + '</div></div></div></section>'
+            elif t == "tabela":
+                th = "".join("<th>" + e(c) + "</th>" for c in blk["cols"])
+                tr = "".join("<tr>" + "".join(("<td data-l=\"" + e(blk["cols"][j]) + "\">" + e(tok(c)) + "</td>") for j, c in enumerate(r)) + "</tr>" for r in blk["linhas"])
+                nt = ('<p class="mut tnote">' + e(blk["nota"]) + '</p>') if blk.get("nota") else ""
+                body += '<section class="soft"><div class="w"><div class="hd">' + '<h2>' + e(blk["h"]) + '</h2></div><div class="tb-wrap"><table class="tb"><thead><tr>' + th + '</tr></thead><tbody>' + tr + '</tbody></table></div>' + nt + '</div></section>'
+            elif t == "linha":
+                its = "".join('<li><b>' + e(x["h"]) + '</b><p>' + e(tok(x["t"])) + '</p></li>' for x in blk["itens"])
+                body += '<section><div class="w"><div class="hd"><h2>' + e(blk["h"]) + '</h2></div><ol class="tl">' + its + '</ol></div></section>'
+            elif t == "lado":
+                a, b2 = blk["a"], blk["b"]
+                col = lambda x: '<div class="ld"><h3>' + e(x["h"]) + '</h3><p>' + e(tok(x["t"])) + '</p></div>'
+                body += '<section class="tint"><div class="w"><div class="hd"><h2>' + e(blk["h"]) + '</h2></div><div class="gr3 c2 lados">' + col(a) + col(b2) + '</div></div></section>'
             elif t == "texto":
                 ps = "".join("<p>" + e(tok(x)) + "</p>" for x in blk.get("ps", []))
                 ls = ('<ul class="ul">' + "".join("<li>" + e(x) + "</li>" for x in blk["lista"]) + "</ul>") if blk.get("lista") else ""

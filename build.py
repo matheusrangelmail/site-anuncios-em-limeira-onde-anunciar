@@ -77,6 +77,21 @@ def quem_html(slug, cidade, home, btn, asset_fn, esc, site_url, razao):
     return ('<section class="qs"><div class="w qs-g"><figure class="photo-frame qs-photo"><img src="' + asset_fn("foto-sobre.webp") + '" alt="Retrato de quem atende você, em ambiente com luz azul e verde" width="700" height="982" loading="lazy"></figure>'
             '<div><span class="tag"><i></i>Quem sou eu?</span><h2>' + esc(h) + '</h2><div class="qs-t">' + corpo + '</div><ul class="qs-c">' + cp + '</ul>' + extra + btn("Falar comigo no WhatsApp") + '</div></div></section>')
 
+GA_REDE = "G-EX9Q9FM10D"
+PX_REDE = "1890930635437032"
+TRK_JS = """(function(){try{var w=window,d=document;w.dataLayer=w.dataLayer||[];function gtag(){w.dataLayer.push(arguments)}
+var q=new URLSearchParams(location.search),a={};try{a=JSON.parse(localStorage.getItem('rs_attr')||'{}')}catch(e){}
+['utm_source','utm_medium','utm_campaign','utm_term','utm_content','gclid','fbclid'].forEach(function(k){if(q.get(k))a[k]=q.get(k)});
+if(!a.dominio){a.dominio=location.hostname;a.pagina=location.pathname;a.origem=d.referrer||'direto'}
+try{localStorage.setItem('rs_attr',JSON.stringify(a))}catch(e){}
+var on=0;function load(){if(on)return;on=1;
+var s=d.createElement('script');s.async=1;s.src='https://www.googletagmanager.com/gtag/js?id=GA_ID';d.head.appendChild(s);
+gtag('js',new Date());gtag('config','GA_ID',{custom_map:{dimension1:'site_dominio'}});gtag('event','rede_site_view',{site_dominio:location.hostname,site_pagina:location.pathname,origem:a.origem||''});
+!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(w,d,'script','https://connect.facebook.net/en_US/fbevents.js');
+fbq('init','PX_ID');fbq('track','PageView')}
+['pointerdown','keydown','scroll','touchstart'].forEach(function(e){w.addEventListener(e,load,{once:true,passive:true})});setTimeout(load,4000);
+d.addEventListener('click',function(ev){var l=ev.target.closest&&ev.target.closest('a');if(!l)return;var h=l.getAttribute('href')||'';if(h.indexOf('wa.me')>-1){load();var c='RS-'+Math.random().toString(36).slice(2,7).toUpperCase();var p={codigo_clique:c,site_dominio:location.hostname,site_pagina:location.pathname,utm_source:a.utm_source||'',utm_campaign:a.utm_campaign||'',utm_term:a.utm_term||'',origem:a.origem||''};gtag('event','whatsapp_click',p);try{fbq('track','Contact',{content_name:location.hostname})}catch(e){}}},true)}catch(e){}})();""".replace("GA_ID", GA_REDE).replace("PX_ID", PX_REDE)
+
 ANIM_JS = "(function(){var d=document.documentElement;d.classList.add('js');var els=[].slice.call(document.querySelectorAll('.an'));if(!('IntersectionObserver' in window)){els.forEach(function(e){e.classList.add('on')});return}els.forEach(function(c){[].forEach.call(c.querySelectorAll('.dor i,.mk'),function(m,i){m.style.setProperty('--d',(i*.32)+'s')})});var o=new IntersectionObserver(function(es){es.forEach(function(x){if(x.isIntersecting){x.target.classList.add('on');o.unobserve(x.target)}})},{threshold:.3});els.forEach(function(e){o.observe(e)})})();"
 _TK = '<s class="mk"><svg viewBox="0 0 24 24" aria-hidden="true"><path pathLength="1" d="M5.5 12.5l4.3 4.3L18.5 7.5"/></svg></s>'
 _XX = '<s class="mk"><svg viewBox="0 0 24 24" aria-hidden="true"><path pathLength="1" d="M7 7l10 10"/><path pathLength="1" d="M17 7L7 17"/></svg></s>'
@@ -426,7 +441,7 @@ def make(site):
         theme = "<style>" + theme_css(T) + BASE_CSS + (GOOGLE_CSS if T.get("google") else (pal_css(T["pal"]) if T.get("pal") else "")) + site.get("css_extra", "") + "</style>"
         body = post_anim(body)
         js = ("<script>" + CALC_JS + "</script>") if usa_calc else ""
-        js += "<script>" + ANIM_JS + "</script>"
+        js += "<script>" + ANIM_JS + "</script><script>" + TRK_JS + "</script>"
         doc = ('<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + e(p["title"]) + '</title><meta name="description" content="' + e(p["desc"]) + '">' + robots + '<link rel="canonical" href="' + url + '">' + og + '<meta name="theme-color" content="' + T["acc"] + '">' + (FAVLINKS if os.path.exists(ROOT + "/assets/favicon.ico") else '') + fonts + theme + ld + '</head><body class="cs-' + T["cards"] + '"><a class="skip" href="#main">Ir para o conteúdo</a>' + SYM + top + '<main id="main">' + body + '</main>' + foot + fx + js + '</body></html>')
         return doc, url
 
